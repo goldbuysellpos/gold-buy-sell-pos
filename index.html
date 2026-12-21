@@ -2,36 +2,66 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gold buy & Sell POS</title>
 <style>
-body{margin:0;font-family:Arial;background:#171717;color:#fff}
-header{background:#b8860b;padding:20px;text-align:center;color:#111}
-h1{margin:0}
-main{padding:16px}
-.card{background:#292929;padding:18px;margin:12px 0;border-radius:10px}
-h2{color:#e6bd55}
-button{background:#b8860b;color:#111;border:0;padding:12px;border-radius:7px;font-size:16px}
+body{margin:0;background:#101820;color:#fff;font-family:Arial,sans-serif;padding:15px}
+header{text-align:center;color:#e6bd58;padding:20px}
+.card{background:#202c38;padding:16px;margin:12px 0;border-radius:12px}
+h2{color:#e6bd58}
+input,button{padding:12px;margin:5px 0;width:100%;box-sizing:border-box;border-radius:7px;border:0}
+button{background:#d5ad48;color:#111;font-weight:bold}
+.rate{font-size:20px;color:#f5d77e}
+small{color:#ccc}
 </style>
 </head>
 <body>
 <header>
 <h1>Gold buy & Sell</h1>
-<p>Gold Shop Management System</p>
+<p>স্বর্ণের দোকান ব্যবস্থাপনা</p>
 </header>
-<main>
+
 <div class="card">
-<h2>স্বর্ণের বর্তমান দর</h2>
-<p>১৮ ক্যারেট: ৳ —</p>
-<p>২১ ক্যারেট: ৳ —</p>
-<p>২২ ক্যারেট: ৳ —</p>
-<p>২৪ ক্যারেট: ৳ —</p>
+<h2>স্বর্ণের বর্তমান দাম</h2>
+<p>18K: <span id="r18" class="rate">0</span> টাকা/ভরি</p>
+<p>21K: <span id="r21" class="rate">0</span> টাকা/ভরি</p>
+<p>22K: <span id="r22" class="rate">0</span> টাকা/ভরি</p>
+<p>24K: <span id="r24" class="rate">0</span> টাকা/ভরি</p>
 </div>
-<div class="card"><h2>বিক্রয় (Sales)</h2><p>বিক্রির হিসাব ও রসিদ</p></div>
-<div class="card"><h2>স্বর্ণের মজুত (Gold Stock)</h2><p>পণ্যের তালিকা ও বারকোড</p></div>
-<div class="card"><h2>কাস্টমার (Customers)</h2><p>গ্রাহক ও বাকি হিসাব</p></div>
-<div class="card"><h2>স্বর্ণ বন্ধক (Pawn)</h2><p>বন্ধক ও দৈনিক চার্জ</p></div>
-<div class="card"><h2>রিপোর্ট (Reports)</h2><p>দৈনিক ও মাসিক হিসাব</p></div>
-</main>
+
+<div class="card">
+<h2>স্বর্ণের দাম পরিবর্তন</h2>
+<label>18K দাম</label><input id="i18" type="number" placeholder="১৮ ক্যারেটের দাম">
+<label>21K দাম</label><input id="i21" type="number" placeholder="২১ ক্যারেটের দাম">
+<label>22K দাম</label><input id="i22" type="number" placeholder="২২ ক্যারেটের দাম">
+<label>24K দাম</label><input id="i24" type="number" placeholder="২৪ ক্যারেটের দাম">
+<button onclick="saveRates()">দাম সংরক্ষণ করুন</button>
+<p id="msg"></p>
+</div>
+
+<div class="card"><h2>বিক্রয় (Sales)</h2><small>বিক্রয় ব্যবস্থাপনা পরবর্তী ধাপে যোগ হবে।</small></div>
+<div class="card"><h2>স্বর্ণের স্টক (Gold Stock)</h2><small>স্টক ব্যবস্থাপনা পরবর্তী ধাপে যোগ হবে।</small></div>
+<div class="card"><h2>গ্রাহক (Customers)</h2><small>গ্রাহক ব্যবস্থাপনা পরবর্তী ধাপে যোগ হবে।</small></div>
+<div class="card"><h2>বন্ধক (Pawn)</h2><small>বন্ধক ব্যবস্থাপনা পরবর্তী ধাপে যোগ হবে।</small></div>
+<div class="card"><h2>রিপোর্ট (Reports)</h2><small>রিপোর্ট পরবর্তী ধাপে যোগ হবে।</small></div>
+
+<script>
+function loadRates(){
+['18','21','22','24'].forEach(k=>{
+let v=localStorage.getItem('rate'+k)||'0';
+document.getElementById('r'+k).textContent=Number(v).toLocaleString('en-BD');
+document.getElementById('i'+k).value=localStorage.getItem('rate'+k)||'';
+});
+}
+function saveRates(){
+['18','21','22','24'].forEach(k=>{
+let v=document.getElementById('i'+k).value;
+if(v!=='') localStorage.setItem('rate'+k,v);
+});
+loadRates();
+document.getElementById('msg').textContent='দাম এই ব্রাউজারে সংরক্ষিত হয়েছে।';
+}
+loadRates();
+</script>
 </body>
 </html>
