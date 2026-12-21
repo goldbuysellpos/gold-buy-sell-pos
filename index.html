@@ -259,6 +259,11 @@ const weight=Number($("weight").value);
 if(!customer||weight<=0)throw Error("গ্রাহকের নাম ও সঠিক ওজন দিন।");
 const c=calculateSale();
 if(c.paid>c.total)throw Error("জমা টাকা মোট বিলের চেয়ে বেশি।");
+  const check = checkGoldStock($("karat").value, weight);
+
+if (!check.success) {
+  throw Error(check.message);
+}
 const bill={
 number:Date.now(),date:new Date().toLocaleString("bn-BD"),
 customer,phone:$("phone").value.trim(),
@@ -269,7 +274,28 @@ paid:Math.round(c.paid),due:Math.round(c.due)
 };
 const sales=safeRead("gold_sales");
 sales.push(bill);
-localStorage.setItem("gold_sales",JSON.stringify(sales));
+
+const oldStock = localStorage.getItem("gold_stock");
+const oldSales = localStorage.getItem("gold_sales");
+
+try {
+  reduceGoldStock(bill.karat, bill.weight);
+  localStorage.setItem("gold_sales", JSON.stringify(sales));
+} catch (e) {
+  if (oldStock === null) {
+    localStorage.removeItem("gold_stock");
+  } else {
+    localStorage.setItem("gold_stock", oldStock);
+  }
+
+  if (oldSales === null) {
+    localStorage.removeItem("gold_sales");
+  } else {
+    localStorage.setItem("gold_sales", oldSales);
+  }
+
+  throw e;
+}
 lastBill=bill;
 showSales();
 $("billMsg").textContent="বিল সংরক্ষণ হয়েছে।";
@@ -299,7 +325,43 @@ w.document.write("<h2>Gold buy & Sell</h2>"+
 "<p>জমা: "+b.paid+" টাকা</p><p>বাকি: "+b.due+" টাকা</p>");
 w.document.close();w.focus();w.print();
 }
-showRates();
+  
+showRates();function checkGoldStock(karat, weight) {
+  const stock = safeRead("gold_stock");
+
+  const available = stock
+    .filter(item => String(item.karat) === String(karat))
+    .reduce((sum, item) => sum + Number(item.weight || 0), 0);
+
+  if (available + 0.000001 < weight) {
+    throw new Error(
+      "পর্যাপ্ত " + karat + "K স্বর্ণ স্টকে নেই। বর্তমান স্টক: " +
+      available.toFixed(4) + " গ্রাম"
+    );
+  }
+
+  return true;
+}
+
+function reduceGoldStock(karat, weight) {
+  const stock = safeRead("gold_stock");
+  checkGoldStock(karat, weight);
+
+  let remaining = weight;
+
+  for (const item of stock) {
+    if (String(item.karat) !== String(karat) || remaining <= 0) continue;
+
+    const take = Math.min(Number(item.weight), remaining);
+    item.weight = Number((Number(item.weight) - take).toFixed(4));
+    remaining = Number((remaining - take).toFixed(4));
+  }
+
+  localStorage.setItem(
+    "gold_stock",
+    JSON.stringify(stock.filter(item => item.weight > 0.00001))
+  );
+}
 setupRates();
 showStock();
 showSales();
@@ -502,5 +564,6 @@ oldShowHistory();
 </script>
 </body>
 </html>
+
 </body>
 </html>
