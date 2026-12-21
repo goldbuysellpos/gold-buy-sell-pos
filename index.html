@@ -2,126 +2,216 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gold buy & Sell</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gold buy & Sell POS</title>
 <style>
-body{margin:0;padding:15px;background:#101820;color:white;font-family:Arial}
-header{text-align:center;color:#e6bd58;padding:15px}
+body{margin:0;padding:14px;background:#101820;color:white;font-family:Arial}
+header{text-align:center;color:#e6bd58;padding:12px}
 .card{background:#202c38;padding:15px;margin:12px 0;border-radius:12px}
 h2{color:#e6bd58}
-input,select,button{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:0;border-radius:6px}
+input,select,button{width:100%;box-sizing:border-box;padding:12px;margin:7px 0;border:0;border-radius:6px;font-size:16px}
 button{background:#d5ad48;color:#111;font-weight:bold}
-.rate{color:#f5d77e}
-.result{font-size:18px;color:#f5d77e}
-small{color:#ccc}
+.result{color:#f5d77e;font-weight:bold}
 </style>
 </head>
 <body>
-
 <header>
 <h1>Gold buy & Sell</h1>
 <p>স্বর্ণের দোকান ব্যবস্থাপনা</p>
 </header>
 
 <div class="card">
-<h2>স্বর্ণের বর্তমান দাম</h2>
-<p>18K: <span id="r18" class="rate">0</span> টাকা/ভরি</p>
-<p>21K: <span id="r21" class="rate">0</span> টাকা/ভরি</p>
-<p>22K: <span id="r22" class="rate">0</span> টাকা/ভরি</p>
-<p>24K: <span id="r24" class="rate">0</span> টাকা/ভরি</p>
+<h2>স্বর্ণের বর্তমান দাম (প্রতি ভরি)</h2>
+<div id="ratesDisplay"></div>
 </div>
 
 <div class="card">
 <h2>স্বর্ণের দাম পরিবর্তন</h2>
 <div id="rateInputs"></div>
-<button onclick="saveRates()">দাম সংরক্ষণ করুন</button>
+<button type="button" id="saveRates">দাম সংরক্ষণ করুন</button>
 <p id="rateMsg"></p>
 </div>
 
 <div class="card">
 <h2>বিক্রয় ও বিল তৈরি</h2>
-
 <label>গ্রাহকের নাম</label>
-<input id="customer" placeholder="গ্রাহকের নাম">
-
+<input id="customer" placeholder="নাম লিখুন">
 <label>মোবাইল নম্বর</label>
 <input id="phone" placeholder="মোবাইল নম্বর">
-
-<label>স্বর্ণের ক্যারেট</label>
-<select id="karat" onchange="calculate()">
+<label>ক্যারেট</label>
+<select id="karat">
 <option value="18">18K</option>
 <option value="21">21K</option>
 <option value="22">22K</option>
 <option value="24">24K</option>
 </select>
-
 <label>ওজন (গ্রাম)</label>
-<input id="weight" type="number" step="0.001" oninput="calculate()" placeholder="ওজন লিখুন">
-
+<input id="weight" type="number" min="0" step="0.001">
 <label>মজুরি (টাকা)</label>
-<input id="making" type="number" oninput="calculate()" placeholder="মজুরি">
-
+<input id="making" type="number" min="0">
+<label>জমা টাকা</label>
+<input id="paid" type="number" min="0">
 <p>স্বর্ণের মূল্য: <span id="goldAmount">0</span> টাকা</p>
 <p>মোট বিল: <span id="total" class="result">0</span> টাকা</p>
-
-<label>জমা টাকা</label>
-<input id="paid" type="number" oninput="calculate()" placeholder="জমা টাকা">
-
-<p>বাকি টাকা: <span id="due" class="result">0</span> টাকা</p>
-
-<button onclick="makeBill()">বিল তৈরি ও সংরক্ষণ</button>
-<button onclick="printBill()">বিল প্রিন্ট</button>
+<p>বাকি: <span id="due" class="result">0</span> টাকা</p>
+<button type="button" id="calculate">হিসাব করুন</button>
+<button type="button" id="saveBill">বিল তৈরি ও সংরক্ষণ</button>
+<button type="button" id="printBill">বিল প্রিন্ট</button>
 <p id="billMsg"></p>
 </div>
 
 <div class="card">
 <h2>বিক্রয়ের হিসাব</h2>
-<div id="salesList">এখনো কোনো বিল তৈরি হয়নি।</div>
+<div id="salesList">কোনো বিল নেই।</div>
 </div>
 
-<div class="card"><h2>স্বর্ণের স্টক</h2><small>পরবর্তী ধাপে যোগ হবে।</small></div>
-<div class="card"><h2>গ্রাহক</h2><small>পরবর্তী ধাপে যোগ হবে।</small></div>
-<div class="card"><h2>বন্ধক</h2><small>পরবর্তী ধাপে যোগ হবে।</small></div>
-<div class="card"><h2>রিপোর্ট</h2><small>পরবর্তী ধাপে যোগ হবে।</small></div>
+<div class="card"><h2>স্বর্ণের স্টক</h2><p>পরবর্তী ধাপে যোগ হবে।</p></div>
+<div class="card"><h2>গ্রাহক</h2><p>পরবর্তী ধাপে যোগ হবে।</p></div>
+<div class="card"><h2>বন্ধক</h2><p>পরবর্তী ধাপে যোগ হবে।</p></div>
+<div class="card"><h2>রিপোর্ট</h2><p>পরবর্তী ধাপে যোগ হবে।</p></div>
 
 <script>
-const rates=[18,21,22,24];
-const bhoriGram=11.664;
+(function(){
+"use strict";
+const keys=[18,21,22,24];
+const gramPerBhori=11.664;
 let lastBill=null;
 
-function setup(){
-document.getElementById('rateInputs').innerHTML=rates.map(k=>
-`<label>${k}K দাম (টাকা/ভরি)</label>
-<input id="i${k}" type="number" placeholder="${k}K দাম">`
-).join('');
-loadRates();
-showSales();
+const $=id=>document.getElementById(id);
+const money=n=>Math.round(n).toLocaleString("en-BD");
+
+function getRate(k){
+return Number(localStorage.getItem("gold_rate_"+k)||0);
 }
 
-function loadRates(){
-rates.forEach(k=>{
-let v=localStorage.getItem('rate'+k)||'0';
-document.getElementById('r'+k).textContent=Number(v).toLocaleString('en-BD');
-document.getElementById('i'+k).value=localStorage.getItem('rate'+k)||'';
+function showRates(){
+$("ratesDisplay").innerHTML=keys.map(k=>
+"<p>"+k+"K: <strong>"+money(getRate(k))+"</strong> টাকা</p>"
+).join("");
+}
+
+function setupRates(){
+$("rateInputs").innerHTML=keys.map(k=>
+'<label>'+k+'K দাম (টাকা/ভরি)</label>'+
+'<input id="rate'+k+'" type="number" min="0" placeholder="দাম লিখুন">'
+).join("");
+keys.forEach(k=>{
+$("rate"+k).value=getRate(k)||"";
 });
-calculate();
 }
 
 function saveRates(){
-rates.forEach(k=>{
-let v=document.getElementById('i'+k).value;
-if(v!=='')localStorage.setItem('rate'+k,v);
+try{
+keys.forEach(k=>{
+const v=$("rate"+k).value;
+if(v.trim()!==""){
+if(!Number.isFinite(Number(v))||Number(v)<0) throw Error("সঠিক দাম লিখুন");
+}
 });
-loadRates();
-document.getElementById('rateMsg').textContent='দাম সংরক্ষণ হয়েছে।';
+keys.forEach(k=>{
+const v=$("rate"+k).value;
+if(v.trim()!=="") localStorage.setItem("gold_rate_"+k,v);
+});
+showRates();
+$("rateMsg").textContent="স্বর্ণের দাম এই ব্রাউজারে সংরক্ষিত হয়েছে।";
+}catch(e){$("rateMsg").textContent=e.message;}
 }
 
 function calculate(){
-let k=document.getElementById('karat').value;
-let rate=Number(localStorage.getItem('rate'+k)||0);
-let weight=Number(document.getElementById('weight').value||0);
-let making=Number(document.getElementById('making').value||0);
-let paid=Number(document.getElementById('paid').value||0);
-let gold=rate*weight/bhoriGram;
-let total=gold+making;
-document.getElementById('goldAmount').textConte…
+const k=$("karat").value;
+const rate=getRate(k);
+const weight=Number($("weight").value||0);
+const making=Number($("making").value||0);
+const paid=Number($("paid").value||0);
+if(weight<0||making<0||paid<0) throw Error("ঋণাত্মক সংখ্যা দেওয়া যাবে না।");
+const gold=rate*weight/gramPerBhori;
+const total=gold+making;
+const due=total-paid;
+$("goldAmount").textContent=money(gold);
+$("total").textContent=money(total);
+$("due").textContent=money(due);
+return {gold,total,paid,due};
+}
+
+function getSales(){
+try{return JSON.parse(localStorage.getItem("gold_sales")||"[]");}
+catch(e){return [];}
+}
+
+function showSales(){
+const sales=getSales();
+if(!sales.length){$("salesList").textContent="কোনো বিল নেই।";return;}
+$("salesList").innerHTML=sales.map(b=>
+"<p>বিল: "+b.number+"<br>গ্রাহক: "+b.customer+
+"<br>মোট: "+money(b.total)+" টাকা<br>বাকি: "+money(b.due)+
+" টাকা</p><hr>"
+).join("");
+}
+
+function saveBill(){
+try{
+const customer=$("customer").value.trim();
+const weight=Number($("weight").value||0);
+if(!customer) throw Error("গ্রাহকের নাম লিখুন।");
+if(weight<=0) throw Error("সঠিক ওজন লিখুন।");
+const c=calculate();
+if(c.paid>c.total) throw Error("জমা টাকা মোট বিলের চেয়ে বেশি।");
+const bill={
+number:Date.now(),
+date:new Date().toLocaleString("bn-BD"),
+customer,
+phone:$("phone").value.trim(),
+karat:$("karat").value,
+weight,
+making:Number($("making").value||0),
+gold:Math.round(c.gold),
+total:Math.round(c.total),
+paid:Math.round(c.paid),
+due:Math.round(c.due)
+};
+const sales=getSales();
+sales.push(bill);
+localStorage.setItem("gold_sales",JSON.stringify(sales));
+lastBill=bill;
+showSales();
+$("billMsg").textContent="বিল সংরক্ষণ হয়েছে।";
+}catch(e){$("billMsg").textContent=e.message;}
+}
+
+function printBill(){
+if(!lastBill){$("billMsg").textContent="আগে একটি বিল সংরক্ষণ করুন।";return;}
+const b=lastBill;
+const w=window.open("","_blank");
+if(!w){$("billMsg").textContent="প্রিন্টের জন্য ব্রাউজারের অনুমতি প্রয়োজন।";return;}
+w.document.write("<h2>Gold buy & Sell</h2>"+
+"<p>বিল নম্বর: "+b.number+"</p>"+
+"<p>তারিখ: "+b.date+"</p>"+
+"<p>গ্রাহক: "+b.customer+"</p>"+
+"<p>মোবাইল: "+b.phone+"</p>"+
+"<p>ক্যারেট: "+b.karat+"K</p>"+
+"<p>ওজন: "+b.weight+" গ্রাম</p>"+
+"<p>স্বর্ণের মূল্য: "+b.gold+" টাকা</p>"+
+"<p>মজুরি: "+b.making+" টাকা</p>"+
+"<h3>মোট: "+b.total+" টাকা</h3>"+
+"<p>জমা: "+b.paid+" টাকা</p>"+
+"<p>বাকি: "+b.due+" টাকা</p>");
+w.document.close();
+w.focus();
+w.print();
+}
+
+$("saveRates").addEventListener("click",saveRates);
+$("calculate").addEventListener("click",()=>{
+try{calculate();$("billMsg").textContent="হিসাব সম্পন্ন।";}
+catch(e){$("billMsg").textContent=e.message;}
+});
+$("saveBill").addEventListener("click",saveBill);
+$("printBill").addEventListener("click",printBill);
+
+setupRates();
+showRates();
+showSales();
+})();
+</script>
+</body>
+</html>
