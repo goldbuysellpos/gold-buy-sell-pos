@@ -304,5 +304,203 @@ setupRates();
 showStock();
 showSales();
 </script>
+  <!-- পুরাতন স্বর্ণ ক্রয় মডিউল -->
+<div class="card">
+<h2>পুরাতন স্বর্ণ ক্রয়</h2>
+
+<label>গ্রাহকের নাম</label>
+<input id="oldCustomer" placeholder="গ্রাহকের নাম">
+
+<label>মোবাইল নম্বর</label>
+<input id="oldPhone" placeholder="মোবাইল নম্বর">
+
+<label>স্বর্ণের বিবরণ</label>
+<input id="oldItem" placeholder="যেমন: আংটি, চেইন">
+
+<label>ক্যারেট নির্বাচন</label>
+<select id="oldKarat">
+<option value="18">18 ক্যারেট</option>
+<option value="21">21 ক্যারেট</option>
+<option value="22">22 ক্যারেট</option>
+<option value="24">24 ক্যারেট</option>
+</select>
+
+<h3>মোট স্বর্ণের ওজন</h3>
+<label>গ্রাম</label>
+<input id="oldGram" type="number" step="0.0001" min="0" placeholder="গ্রাম">
+
+<div class="grid">
+<div>
+<label>ভরি</label>
+<input id="oldBhori" type="number" min="0" placeholder="ভরি">
+</div>
+<div>
+<label>আনা</label>
+<input id="oldAna" type="number" min="0" max="15" placeholder="আনা">
+</div>
+</div>
+<label>রতি</label>
+<input id="oldRati" type="number" min="0" max="5" placeholder="রতি">
+
+<button onclick="oldFromGram()">গ্রাম থেকে হিসাব</button>
+<button onclick="oldFromTraditional()">ভরি-আনা-রতি থেকে হিসাব</button>
+
+<h3>পাকা স্বর্ণের ওজন (অটো)</h3>
+<p>পাকা গ্রাম: <strong id="pureGram">0</strong></p>
+<p>পাকা ভরি: <strong id="pureWeight">0</strong></p>
+
+<label>২৪ ক্যারেট প্রতি ভরির দাম (টাকা)</label>
+<input id="oldRate" type="number" min="0" placeholder="দাম লিখুন">
+
+<p>মোট ক্রয়মূল্য: <strong id="oldTotal">0</strong> টাকা</p>
+
+<label>পরিশোধের টাকা</label>
+<input id="oldPaid" type="number" min="0" placeholder="পরিশোধ">
+
+<p>বাকি: <strong id="oldDue">0</strong> টাকা</p>
+
+<button onclick="oldCalculate()">হিসাব করুন</button>
+<button onclick="oldSave()">ক্রয় রশিদ সংরক্ষণ</button>
+<button onclick="oldPrint()">রশিদ প্রিন্ট</button>
+
+<p id="oldMessage"></p>
+</div>
+
+<div class="card">
+<h2>পুরাতন স্বর্ণ ক্রয়ের ইতিহাস</h2>
+<div id="oldHistory">এখনো কোনো ক্রয় নেই।</div>
+</div>
+
+<script>
+const OLD_BHORI = 11.664;
+let oldLastReceipt = null;
+
+function oldFromGram(){
+ const g=Number(document.getElementById("oldGram").value);
+ if(!Number.isFinite(g)||g<=0){
+  document.getElementById("oldMessage").textContent="সঠিক গ্রাম লিখুন";
+  return;
+ }
+ const t=g/(OLD_BHORI/96);
+ const b=Math.floor(t/96);
+ const a=Math.floor((t-b*96)/6);
+ const r=(t-b*96-a*6);
+ document.getElementById("oldBhori").value=b;
+ document.getElementById("oldAna").value=a;
+ document.getElementById("oldRati").value=r.toFixed(4);
+ oldCalculate();
+}
+
+function oldFromTraditional(){
+ const b=Number(document.getElementById("oldBhori").value||0);
+ const a=Number(document.getElementById("oldAna").value||0);
+ const r=Number(document.getElementById("oldRati").value||0);
+ if(b<0||a<0||a>=16||r<0||r>=6){
+  document.getElementById("oldMessage").textContent="ভরি, আনা ও রতির সঠিক মান দিন";
+  return;
+ }
+ const g=(b*96+a*6+r)*(OLD_BHORI/96);
+ document.getElementById("oldGram").value=g.toFixed(4);
+ oldCalculate();
+}
+
+function oldCalculate(){
+ const g=Number(document.getElementById("oldGram").value||0);
+ const k=Number(document.getElementById("oldKarat").value);
+ const rate=Number(document.getElementById("oldRate").value||0);
+ const paid=Number(document.getElementById("oldPaid").value||0);
+
+ if(g<=0||rate<0||paid<0){
+  document.getElementById("oldMessage").textContent="সঠিক ওজন ও দাম লিখুন";
+  return null;
+ }
+
+ const pure=g*k/24;
+ const total=pure/OLD_BHORI*rate;
+ const due=total-paid;
+
+ document.getElementById("pureGram").textContent=pure.toFixed(4)+" গ্রাম";
+ document.getElementById("pureWeight").textContent=(pure/OLD_BHORI).toFixed(4)+" ভরি";
+ document.getElementById("oldTotal").textContent=total.toFixed(2);
+ document.getElementById("oldDue").textContent=due.toFixed(2);
+
+ return {g,k,pure,rate,total,paid,due};
+}
+
+function oldSave(){
+ const name=document.getElementById("oldCustomer").value.trim();
+ const item=document.getElementById("oldItem").value.trim();
+ const phone=document.getElementById("oldPhone").value.trim();
+ const v=oldCalculate();
+
+ if(!name||!item||!v){
+  document.getElementById("oldMessage").textContent="গ্রাহকের নাম, স্বর্ণের বিবরণ ও ওজন দিন";
+  return;
+ }
+ if(v.paid>v.total){
+  document.getElementById("oldMessage").textContent="পরিশোধ মোট মূল্যের বেশি হতে পারবে না";
+  return;
+ }
+
+ const receipt={
+  number:Date.now(),
+  date:new Date().toLocaleString("bn-BD"),
+  name,phone,item,
+  ...v
+ };
+
+ try{
+  const list=JSON.parse(localStorage.getItem("old_gold_purchases")||"[]");
+  list.push(receipt);
+  localStorage.setItem("old_gold_purchases",JSON.stringify(list));
+  oldLastReceipt=receipt;
+  oldShowHistory();
+  document.getElementById("oldMessage").textContent="ক্রয় রশিদ সংরক্ষণ হয়েছে";
+ }catch(e){
+  document.getElementById("oldMessage").textContent="সংরক্ষণ করা যায়নি";
+ }
+}
+
+function oldShowHistory(){
+ const list=JSON.parse(localStorage.getItem("old_gold_purchases")||"[]");
+ document.getElementById("oldHistory").textContent=list.length?
+ list.map(x=>"রশিদ "+x.number+" | "+x.name+" | "+x.k+"K | "+x.g+" গ্রাম | "+x.pure.toFixed(4)+" পাকা গ্রাম | "+x.total.toFixed(2)+" টাকা").join("\n"):
+ "এখনো কোনো ক্রয় নেই।";
+}
+
+function oldPrint(){
+ if(!oldLastReceipt){
+  document.getElementById("oldMessage").textContent="আগে রশিদ সংরক্ষণ করুন";
+  return;
+ }
+ const x=oldLastReceipt;
+ const w=window.open("","_blank");
+ if(!w)return;
+ w.document.write(`
+ <h2>Gold buy & Sell</h2>
+ <h3>পুরাতন স্বর্ণ ক্রয়ের রশিদ</h3>
+ <p>রশিদ নম্বর: ${x.number}</p>
+ <p>তারিখ: ${x.date}</p>
+ <p>গ্রাহক: ${x.name}</p>
+ <p>মোবাইল: ${x.phone}</p>
+ <p>স্বর্ণ: ${x.item}</p>
+ <p>ক্যারেট: ${x.k}K</p>
+ <p>মোট ওজন: ${x.g.toFixed(4)} গ্রাম</p>
+ <p>পাকা ওজন: ${x.pure.toFixed(4)} গ্রাম</p>
+ <p>২৪ ক্যারেট প্রতি ভরি: ${x.rate} টাকা</p>
+ <h3>মোট মূল্য: ${x.total.toFixed(2)} টাকা</h3>
+ <p>পরিশোধ: ${x.paid.toFixed(2)} টাকা</p>
+ <p>বাকি: ${x.due.toFixed(2)} টাকা</p>
+ <p>ক্রেতার স্বাক্ষর: ____</p>
+ <p>গ্রাহকের স্বাক্ষর: ____</p>
+ `);
+ w.document.close();
+ w.print();
+}
+
+oldShowHistory();
+</script>
+</body>
+</html>
 </body>
 </html>
