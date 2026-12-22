@@ -521,19 +521,39 @@ function oldSave(){
 
 function oldShowHistory(){
  const list=JSON.parse(localStorage.getItem("old_gold_purchases")||"[]");
- document.getElementById("oldHistory").textContent=list.length?
- list.map(x=>"রশিদ "+x.number+" | "+x.name+" | "+x.k+"K | "+x.g+" গ্রাম | "+x.pure.toFixed(4)+" পাকা গ্রাম | "+x.total.toFixed(2)+" টাকা").join("\n"):
- "এখনো কোনো ক্রয় নেই।";
+
+ document.getElementById("oldHistory").innerHTML=list.length?
+ list.map((x,i)=>`
+ <div class="card">
+ <p>রশিদ নম্বর: ${x.number}</p>
+ <p>তারিখ: ${x.date}</p>
+ <p>গ্রাহক: ${x.name}</p>
+ <p>স্বর্ণ: ${x.item}</p>
+ <p>ক্যারেট: ${x.k}K</p>
+ <p>ওজন: ${x.g.toFixed(4)} গ্রাম</p>
+ <p>মোট মূল্য: ${x.total.toFixed(2)} টাকা</p>
+ <button onclick="oldPrintByIndex(${i})">এই রশিদ প্রিন্ট</button>
+ </div>
+ `).join("")
+ :"এখনো কোনো ক্রয় নেই।";
 }
 
-function oldPrint(){
- if(!oldLastReceipt){
-  document.getElementById("oldMessage").textContent="আগে রশিদ সংরক্ষণ করুন";
+function oldPrintByIndex(i){
+ const list=JSON.parse(localStorage.getItem("old_gold_purchases")||"[]");
+ const x=list[i];
+ if(!x)return;
+ oldPrint(x);
+}
+
+function oldPrint(x){
+ if(!x){
+  document.getElementById("oldMessage").textContent="রশিদ পাওয়া যায়নি";
   return;
  }
- const x=oldLastReceipt;
+
  const w=window.open("","_blank");
  if(!w)return;
+
  w.document.write(`
  <h2>Gold buy & Sell</h2>
  <h3>পুরাতন স্বর্ণ ক্রয়ের রশিদ</h3>
@@ -552,10 +572,10 @@ function oldPrint(){
  <p>ক্রেতার স্বাক্ষর: ____</p>
  <p>গ্রাহকের স্বাক্ষর: ____</p>
  `);
+
  w.document.close();
  w.print();
 }
-
 oldShowHistory();
 </script>
 </body>
