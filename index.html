@@ -23,6 +23,7 @@ small{color:#ccc}
 <header>
 <h1>Gold buy & Sell</h1>
 <p>স্বর্ণের দোকান ব্যবস্থাপনা</p>
+<div class="language-switch" style="max-width:260px;margin:10px auto;"><label for="languageSelect" style="display:block;color:white;">ভাষা / Language</label><select id="languageSelect" aria-label="Language" style="background:#fff;color:#111;"><option value="bn">বাংলা</option><option value="en">English</option></select></div>
 </header>
 
 <div class="card">
@@ -38,25 +39,25 @@ small{color:#ccc}
 </div>
 
 <div class="card">
-<h2>ওজন রূপান্তর</h2>
-<p>গ্রাম অথবা ভরি-আনা-রতি—যেকোনো এক পাশে লিখুন।</p>
-<label>গ্রাম</label>
-<input id="grams" type="number" step="0.0001" min="0" placeholder="গ্রাম লিখুন">
+<h2>ওজনের হিসাব — দুটি আলাদা পদ্ধতি</h2>
+<p><b>পদ্ধতি ১: ভরি হিসাবে</b> — ১০ পয়েন্ট = ১ রতি; ৬ রতি = ১ আনা; ১৬ আনা = ১ ভরি।</p>
 <div class="grid">
-<div>
-<label>ভরি</label>
-<input id="bhori" type="number" min="0" step="1" placeholder="ভরি">
+<div><label>ভরি</label><input id="bhori" type="number" min="0" step="1" placeholder="ভরি"></div>
+<div><label>আনা</label><input id="ana" type="number" min="0" max="15" step="1" placeholder="আনা"></div>
+<div><label>রতি</label><input id="rati" type="number" min="0" max="5" step="1" placeholder="রতি"></div>
+<div><label>পয়েন্ট</label><input id="traditionalPoint" type="number" min="0" max="9" step="1" placeholder="০–৯"></div>
 </div>
-<div>
-<label>আনা</label>
-<input id="ana" type="number" min="0" max="15" step="1" placeholder="আনা">
+<button onclick="calculateTraditional()">ভরি হিসাব করুন</button>
+<p class="result" id="traditionalResult"></p>
+<hr style="border-color:#52606d;margin:18px 0">
+<p><b>পদ্ধতি ২: গ্রাম হিসাবে</b> — ১০০ পয়েন্ট = ১ গ্রাম।</p>
+<div class="grid">
+<div><label>গ্রাম</label><input id="grams" type="number" min="0" step="1" placeholder="পূর্ণ গ্রাম"></div>
+<div><label>পয়েন্ট</label><input id="gramPoint" type="number" min="0" max="99" step="1" placeholder="০–৯৯"></div>
 </div>
-</div>
-<label>রতি</label>
-<input id="rati" type="number" min="0" max="5" step="1" placeholder="রতি">
-<button onclick="fromGram()">গ্রাম থেকে হিসাব</button>
-<button onclick="fromTraditional()">ভরি-আনা-রতি থেকে হিসাব</button>
-<p class="result" id="weightResult"></p>
+<button onclick="calculateMetric()">গ্রাম হিসাব করুন</button>
+<p class="result" id="metricResult"></p>
+<p><small>দুটি পদ্ধতি আলাদা। এক পাশের তথ্য অন্য পাশে নিজে থেকে যাবে না।</small></p>
 </div>
 
 <div class="card">
@@ -177,28 +178,21 @@ showRates();
 $("rateMsg").textContent="দাম সংরক্ষণ হয়েছে।";
 }catch(e){$("rateMsg").textContent=e.message;}
 }
-function fromGram(){
-const g=Number($("grams").value);
-if(!Number.isFinite(g)||g<0){$("weightResult").textContent="সঠিক গ্রাম লিখুন।";return;}
-const totalRati=Math.round(g/(BHORI_GRAM/96)*10000)/10000;
-const b=Math.floor(totalRati/96);
-const a=Math.floor((totalRati-b*96)/6);
-const r=Math.round((totalRati-b*96-a*6)*10000)/10000;
-$("bhori").value=b;
-$("ana").value=a;
-$("rati").value=r;
-$("weightResult").textContent="ওজন: "+g+" গ্রাম = "+b+" ভরি "+a+" আনা "+r+" রতি";
+function calculateTraditional(){
+const b=Number($("bhori").value||0), a=Number($("ana").value||0);
+const r=Number($("rati").value||0), p=Number($("traditionalPoint").value||0);
+if([b,a,r,p].some(v=>!Number.isFinite(v)||v<0)||a>15||r>5||p>9){
+$("traditionalResult").textContent="ভরি ≥ ০, আনা ০–১৫, রতি ০–৫ এবং পয়েন্ট ০–৯ দিন।";return;
 }
-function fromTraditional(){
-const b=Number($("bhori").value||0);
-const a=Number($("ana").value||0);
-const r=Number($("rati").value||0);
-if(b<0||a<0||a>=16||r<0||r>=6){
-$("weightResult").textContent="আনা ০–১৫ এবং রতি ০–৫ হতে হবে।";return;
+const totalPoints=b*960+a*60+r*10+p;
+$("traditionalResult").textContent="মোট: "+b+" ভরি "+a+" আনা "+r+" রতি "+p+" পয়েন্ট | ক্ষুদ্র একক: "+totalPoints+" পয়েন্ট";
 }
-const g=(b*96+a*6+r)*(BHORI_GRAM/96);
-$("grams").value=g.toFixed(4);
-$("weightResult").textContent="ওজন: "+g.toFixed(4)+" গ্রাম";
+function calculateMetric(){
+const g=Number($("grams").value||0), p=Number($("gramPoint").value||0);
+if(!Number.isFinite(g)||!Number.isFinite(p)||g<0||p<0||p>99||!Number.isInteger(g)||!Number.isInteger(p)){
+$("metricResult").textContent="গ্রাম পূর্ণ সংখ্যা এবং পয়েন্ট ০–৯৯ দিন।";return;
+}
+$("metricResult").textContent="মোট ওজন: "+(g+p/100).toFixed(2)+" গ্রাম ("+g+" গ্রাম "+p+" পয়েন্ট)";
 }
 function addStock(){
 const name=$("stockName").value.trim();
@@ -384,24 +378,21 @@ showSales();
 </select>
 
 <h3>মোট স্বর্ণের ওজন</h3>
-<label>গ্রাম</label>
-<input id="oldGram" type="number" step="0.0001" min="0" placeholder="গ্রাম">
-
+<label>এই রশিদে কোন হিসাব ব্যবহার করবেন?</label>
+<select id="oldWeightMode"><option value="traditional">ভরি-আনা-রতি-পয়েন্ট</option><option value="metric">গ্রাম-পয়েন্ট</option></select>
+<p><b>ভরি হিসাব</b> (১০ পয়েন্ট = ১ রতি)</p>
 <div class="grid">
-<div>
-<label>ভরি</label>
-<input id="oldBhori" type="number" min="0" placeholder="ভরি">
+<div><label>ভরি</label><input id="oldBhori" type="number" min="0" step="1" placeholder="ভরি"></div>
+<div><label>আনা</label><input id="oldAna" type="number" min="0" max="15" step="1" placeholder="আনা"></div>
+<div><label>রতি</label><input id="oldRati" type="number" min="0" max="5" step="1" placeholder="রতি"></div>
+<div><label>পয়েন্ট</label><input id="oldTraditionalPoint" type="number" min="0" max="9" step="1" placeholder="০–৯"></div>
 </div>
-<div>
-<label>আনা</label>
-<input id="oldAna" type="number" min="0" max="15" placeholder="আনা">
+<p><b>গ্রাম হিসাব</b> (১০০ পয়েন্ট = ১ গ্রাম)</p>
+<div class="grid">
+<div><label>গ্রাম</label><input id="oldGram" type="number" min="0" step="1" placeholder="পূর্ণ গ্রাম"></div>
+<div><label>পয়েন্ট</label><input id="oldGramPoint" type="number" min="0" max="99" step="1" placeholder="০–৯৯"></div>
 </div>
-</div>
-<label>রতি</label>
-<input id="oldRati" type="number" min="0" max="5" placeholder="রতি">
-
-<button onclick="oldFromGram()">গ্রাম থেকে হিসাব</button>
-<button onclick="oldFromTraditional()">ভরি-আনা-রতি থেকে হিসাব</button>
+<p><small>দুটি হিসাব আলাদা থাকবে। উপরের নির্বাচিত পদ্ধতির ওজন দিয়েই এই ক্রয় রশিদের মূল্য হিসাব হবে।</small></p>
 
 <h3>পাকা স্বর্ণের ওজন (অটো)</h3>
 <p>পাকা গ্রাম: <strong id="pureGram">0</strong></p>
@@ -433,43 +424,30 @@ showSales();
 const OLD_BHORI = 11.664;
 let oldLastReceipt = null;
 
-function oldFromGram(){
- const g=Number(document.getElementById("oldGram").value);
- if(!Number.isFinite(g)||g<=0){
-  document.getElementById("oldMessage").textContent="সঠিক গ্রাম লিখুন";
-  return;
+function oldGetWeightGram(){
+ const mode=document.getElementById("oldWeightMode").value;
+ if(mode==="traditional"){
+  const b=Number(document.getElementById("oldBhori").value||0);
+  const a=Number(document.getElementById("oldAna").value||0);
+  const r=Number(document.getElementById("oldRati").value||0);
+  const p=Number(document.getElementById("oldTraditionalPoint").value||0);
+  if([b,a,r,p].some(v=>!Number.isFinite(v)||v<0)||a>15||r>5||p>9) return NaN;
+  return (b*960+a*60+r*10+p)*(OLD_BHORI/960);
  }
- const t=g/(OLD_BHORI/96);
- const b=Math.floor(t/96);
- const a=Math.floor((t-b*96)/6);
- const r=(t-b*96-a*6);
- document.getElementById("oldBhori").value=b;
- document.getElementById("oldAna").value=a;
- document.getElementById("oldRati").value=r.toFixed(4);
- oldCalculate();
-}
-
-function oldFromTraditional(){
- const b=Number(document.getElementById("oldBhori").value||0);
- const a=Number(document.getElementById("oldAna").value||0);
- const r=Number(document.getElementById("oldRati").value||0);
- if(b<0||a<0||a>=16||r<0||r>=6){
-  document.getElementById("oldMessage").textContent="ভরি, আনা ও রতির সঠিক মান দিন";
-  return;
- }
- const g=(b*96+a*6+r)*(OLD_BHORI/96);
- document.getElementById("oldGram").value=g.toFixed(4);
- oldCalculate();
+ const g=Number(document.getElementById("oldGram").value||0);
+ const p=Number(document.getElementById("oldGramPoint").value||0);
+ if(!Number.isInteger(g)||!Number.isInteger(p)||g<0||p<0||p>99)return NaN;
+ return g+p/100;
 }
 
 function oldCalculate(){
- const g=Number(document.getElementById("oldGram").value||0);
+ const g=oldGetWeightGram();
  const k=Number(document.getElementById("oldKarat").value);
  const rate=Number(document.getElementById("oldRate").value||0);
  const paid=Number(document.getElementById("oldPaid").value||0);
 
- if(g<=0||rate<0||paid<0){
-  document.getElementById("oldMessage").textContent="সঠিক ওজন ও দাম লিখুন";
+ if(!Number.isFinite(g)||g<=0||!Number.isFinite(rate)||rate<0||!Number.isFinite(paid)||paid<0){
+  document.getElementById("oldMessage").textContent="নির্বাচিত পদ্ধতিতে সঠিক ওজন, দাম ও পরিশোধ লিখুন";
   return null;
  }
 
@@ -504,6 +482,7 @@ function oldSave(){
   number:Date.now(),
   date:new Date().toLocaleString("bn-BD"),
   name,phone,item,
+  weightMode:document.getElementById("oldWeightMode").value,
   ...v
  };
 
@@ -527,10 +506,11 @@ function oldShowHistory(){
  <div class="card">
  <p>রশিদ নম্বর: ${x.number}</p>
  <p>তারিখ: ${x.date}</p>
- <p>গ্রাহক: ${x.name}</p>
- <p>স্বর্ণ: ${x.item}</p>
+ <p>গ্রাহক: ${escapeHTML(x.name)}</p>
+ <p>স্বর্ণ: ${escapeHTML(x.item)}</p>
  <p>ক্যারেট: ${x.k}K</p>
  <p>ওজন: ${x.g.toFixed(4)} গ্রাম</p>
+ <p>হিসাবের পদ্ধতি: ${x.weightMode==="metric"?"গ্রাম-পয়েন্ট":"ভরি-আনা-রতি-পয়েন্ট"}</p>
  <p>মোট মূল্য: ${x.total.toFixed(2)} টাকা</p>
  <button onclick="oldPrintByIndex(${i})">এই রশিদ প্রিন্ট</button>
  </div>
@@ -545,7 +525,7 @@ function oldPrintByIndex(i){
  oldPrint(x);
 }
 
-function oldPrint(x){
+function oldPrint(x=oldLastReceipt){
  if(!x){
   document.getElementById("oldMessage").textContent="রশিদ পাওয়া যায়নি";
   return;
@@ -559,11 +539,12 @@ function oldPrint(x){
  <h3>পুরাতন স্বর্ণ ক্রয়ের রশিদ</h3>
  <p>রশিদ নম্বর: ${x.number}</p>
  <p>তারিখ: ${x.date}</p>
- <p>গ্রাহক: ${x.name}</p>
- <p>মোবাইল: ${x.phone}</p>
- <p>স্বর্ণ: ${x.item}</p>
+ <p>গ্রাহক: ${escapeHTML(x.name)}</p>
+ <p>মোবাইল: ${escapeHTML(x.phone||"")}</p>
+ <p>স্বর্ণ: ${escapeHTML(x.item)}</p>
  <p>ক্যারেট: ${x.k}K</p>
  <p>মোট ওজন: ${x.g.toFixed(4)} গ্রাম</p>
+ <p>হিসাবের পদ্ধতি: ${x.weightMode==="metric"?"গ্রাম-পয়েন্ট":"ভরি-আনা-রতি-পয়েন্ট"}</p>
  <p>পাকা ওজন: ${x.pure.toFixed(4)} গ্রাম</p>
  <p>২৪ ক্যারেট প্রতি ভরি: ${x.rate} টাকা</p>
  <h3>মোট মূল্য: ${x.total.toFixed(2)} টাকা</h3>
@@ -578,6 +559,181 @@ function oldPrint(x){
 }
 oldShowHistory();
 </script>
+
+<script>
+(function(){
+"use strict";
+const languageSelect = document.getElementById("languageSelect");
+const originals = new WeakMap();
+
+const translations = [
+["স্বর্ণের বর্তমান দাম (প্রতি ভরি)", "Current Gold Rates (per Bhori)"],
+["স্বর্ণের দাম পরিবর্তন", "Update Gold Rates"],
+["দাম সংরক্ষণ করুন", "Save Rates"],
+["ওজনের হিসাব — দুটি আলাদা পদ্ধতি", "Weight Calculator — Two Separate Methods"],
+["পদ্ধতি ১: ভরি হিসাবে", "Method 1: Traditional Weight"],
+["পদ্ধতি ২: গ্রাম হিসাবে", "Method 2: Metric Weight"],
+["১০ পয়েন্ট = ১ রতি; ৬ রতি = ১ আনা; ১৬ আনা = ১ ভরি।", "10 points = 1 ratti; 6 ratti = 1 ana; 16 ana = 1 bhori."],
+["১০ পয়েন্ট = ১ রতি", "10 points = 1 ratti"],
+["১০০ পয়েন্ট = ১ গ্রাম", "100 points = 1 gram"],
+["দুটি পদ্ধতি আলাদা। এক পাশের তথ্য অন্য পাশে নিজে থেকে যাবে না।", "The two methods are independent. Entering data in one will not change the other."],
+["দুটি হিসাব আলাদা থাকবে। উপরের নির্বাচিত পদ্ধতির ওজন দিয়েই এই ক্রয় রশিদের মূল্য হিসাব হবে।", "The two methods remain separate. The purchase receipt amount will use only the selected method."],
+["স্বর্ণের দোকান ব্যবস্থাপনা", "Gold Shop Management"],
+["স্বর্ণের স্টক যোগ করুন", "Add Gold to Stock"],
+["স্বর্ণের স্টক তালিকা", "Gold Stock List"],
+["বিক্রয় ও বিল তৈরি", "Sales and Billing"],
+["বিক্রয়ের হিসাব", "Sales History"],
+["গ্রাহক ব্যবস্থাপনা পরবর্তী সংস্করণে যুক্ত হবে।", "Customer management will be added in a future version."],
+["বন্ধক, দৈনিক চার্জ ও চুক্তিপত্র পরবর্তী সংস্করণে যুক্ত হবে।", "Pawn management, daily charges, and agreements will be added in a future version."],
+["দৈনিক ও মাসিক লাভ-ক্ষতির রিপোর্ট পরবর্তী সংস্করণে যুক্ত হবে।", "Daily and monthly profit/loss reports will be added in a future version."],
+["গ্রাহকের নাম", "Customer Name"],
+["মোবাইল নম্বর", "Mobile Number"],
+["স্বর্ণের নাম", "Gold Item Name"],
+["বারকোড নম্বর", "Barcode Number"],
+["ক্যারেট", "Karat"],
+["ওজন (গ্রাম)", "Weight (grams)"],
+["ক্রয়মূল্য (টাকা)", "Purchase Price (BDT)"],
+["স্টকে যোগ করুন", "Add to Stock"],
+["মজুরি (টাকা)", "Making Charge (BDT)"],
+["জমা টাকা", "Amount Paid"],
+["হিসাব করুন", "Calculate"],
+["বিল তৈরি ও সংরক্ষণ", "Create and Save Bill"],
+["বিল প্রিন্ট", "Print Bill"],
+["স্বর্ণের মূল্য:", "Gold Value:"],
+["মোট বিল:", "Total Bill:"],
+["বাকি:", "Due:"],
+["গ্রাহক", "Customers"],
+["স্বর্ণ বন্ধক", "Gold Pawn"],
+["রিপোর্ট", "Reports"],
+["পুরাতন স্বর্ণ ক্রয়", "Old Gold Purchase"],
+["স্বর্ণের বিবরণ", "Gold Description"],
+["ক্যারেট নির্বাচন", "Select Karat"],
+["মোট স্বর্ণের ওজন", "Total Gold Weight"],
+["এই রশিদে কোন হিসাব ব্যবহার করবেন?", "Which weight method will you use for this receipt?"],
+["ভরি হিসাব", "Traditional Weight"],
+["গ্রাম হিসাব", "Metric Weight"],
+["ভরি-আনা-রতি-পয়েন্ট", "Bhori-Ana-Ratti-Point"],
+["গ্রাম-পয়েন্ট", "Gram-Point"],
+["ভরি", "Bhori"],
+["আনা", "Ana"],
+["রতি", "Ratti"],
+["পয়েন্ট", "Point"],
+["গ্রাম", "Gram"],
+["পাকা স্বর্ণের ওজন (অটো)", "Pure Gold Weight (Automatic)"],
+["পাকা গ্রাম:", "Pure Gold (grams):"],
+["পাকা ভরি:", "Pure Gold (bhori):"],
+["২৪ ক্যারেট প্রতি ভরির দাম (টাকা)", "24K Price per Bhori (BDT)"],
+["মোট ক্রয়মূল্য:", "Total Purchase Price:"],
+["পরিশোধের টাকা", "Amount Paid"],
+["ক্রয় রশিদ সংরক্ষণ", "Save Purchase Receipt"],
+["রশিদ প্রিন্ট", "Print Receipt"],
+["পুরাতন স্বর্ণ ক্রয়ের ইতিহাস", "Old Gold Purchase History"],
+["এখনো কোনো ক্রয় নেই।", "No purchases yet."],
+["কোনো স্টক নেই।", "No stock available."],
+["কোনো বিল নেই।", "No bills available."],
+["দাম লিখুন", "Enter rate"],
+["পূর্ণ গ্রাম", "Whole grams"],
+["নেই", "None"],
+["ভরি হিসাব করুন", "Calculate Traditional Weight"],
+["গ্রাম হিসাব করুন", "Calculate Metric Weight"],
+["রশিদ নম্বর:", "Receipt No:"],
+["তারিখ:", "Date:"],
+["গ্রাহক:", "Customer:"],
+["স্বর্ণ:", "Gold:"],
+["হিসাবের পদ্ধতি:", "Weight Method:"],
+["মোট ওজন:", "Total Weight:"],
+["ক্যারেট:", "Karat:"],
+["মোট মূল্য:", "Total Price:"],
+["পরিশোধ:", "Paid:"],
+["ক্রেতার স্বাক্ষর:", "Buyer Signature:"],
+["গ্রাহকের স্বাক্ষর:", "Customer Signature:"],
+["বিল:", "Bill:"],
+["ওজন:", "Weight:"],
+["মোট:", "Total:"],
+["বারকোড:", "Barcode:"],
+["ক্রয়মূল্য:", "Purchase Price:"],
+["টাকা", "BDT"],
+["স্বর্ণের দাম সংরক্ষণ হয়েছে।", "Gold rates saved."],
+["স্টকে যোগ হয়েছে।", "Added to stock."],
+["বিল সংরক্ষণ হয়েছে।", "Bill saved."],
+["ক্রয় রশিদ সংরক্ষণ হয়েছে", "Purchase receipt saved."],
+["সংরক্ষণ করা যায়নি", "Could not save."],
+["রশিদ পাওয়া যায়নি", "Receipt not found."],
+["আগে একটি বিল তৈরি করুন।", "Create a bill first."],
+["ব্রাউজারে প্রিন্টের অনুমতি প্রয়োজন।", "Please allow pop-ups/printing in your browser."],
+["গ্রাহকের নাম ও সঠিক ওজন দিন।", "Enter the customer name and a valid weight."],
+["গ্রাহকের নাম, স্বর্ণের বিবরণ ও ওজন দিন", "Enter customer name, gold description, and weight."],
+["জমা টাকা মোট বিলের চেয়ে বেশি।", "Amount paid cannot exceed the total bill."],
+["পরিশোধ মোট মূল্যের বেশি হতে পারবে না", "Amount paid cannot exceed the total price."],
+["ঋণাত্মক সংখ্যা দেওয়া যাবে না।", "Negative values are not allowed."],
+["সঠিক দাম লিখুন", "Enter a valid rate."],
+["নাম ও সঠিক ওজন এবং ক্রয়মূল্য দিন।", "Enter a name, valid weight, and purchase price."],
+["পর্যাপ্ত ", "Insufficient "],
+[" স্বর্ণ স্টকে নেই। বর্তমান স্টক: ", " gold is not available in stock. Current stock: "],
+[" গ্রাম", " grams"],
+["ক্রয় রশিদ", "Purchase Receipt"],
+["এই রশিদ প্রিন্ট", "Print This Receipt"],
+["18 ক্যারেট", "18 Karat"],
+["21 ক্যারেট", "21 Karat"],
+["22 ক্যারেট", "22 Karat"],
+["24 ক্যারেট", "24 Karat"],
+["18K", "18K"],["21K","21K"],["22K","22K"],["24K","24K"]
+];
+
+function translateString(value, lang){
+  if(lang === "bn") return value;
+  let out = value;
+  // Longest phrases first to avoid replacing parts too early.
+  const sorted = translations.slice().sort((a,b)=>b[0].length-a[0].length);
+  for(const [bn,en] of sorted) out = out.split(bn).join(en);
+  // Common dynamic words/units in generated records and calculations.
+  const words = [
+    ["পদ্ধতি", "Method"],["মোট", "Total"],["ওজন", "Weight"],
+    ["গ্রাহক", "Customer"],["স্বর্ণ", "Gold"],["মূল্য", "Value"],
+    ["বাকি", "Due"],["রতি", "Ratti"],["ভরি", "Bhori"],
+    ["আনা", "Ana"],["পয়েন্ট", "Point"],["গ্রাম", "gram"],
+    ["কোনো", "No"],["নাম", "Name"],["দাম", "Rate"],
+    ["ক্যারেট", "Karat"],["হিসাব", "Calculation"]
+  ];
+  for(const [bn,en] of words) out = out.split(bn).join(en);
+  return out;
+}
+
+function updateLanguage(){
+  const lang = languageSelect.value;
+  document.documentElement.lang = lang;
+  document.querySelectorAll("body *").forEach(el=>{
+    if(el === languageSelect || el.closest(".language-switch")) return;
+    for(const attr of ["placeholder","title","aria-label"]){
+      if(el.hasAttribute(attr)){
+        const key = el.tagName + ":" + attr;
+        let original = el.getAttribute("data-original-"+attr);
+        if(original === null){
+          original = el.getAttribute(attr);
+          el.setAttribute("data-original-"+attr, original);
+        }
+        el.setAttribute(attr, translateString(original, lang));
+      }
+    }
+    el.childNodes.forEach(node=>{
+      if(node.nodeType === Node.TEXT_NODE){
+        if(!originals.has(node)) originals.set(node,node.nodeValue);
+        const translated = translateString(originals.get(node),lang);
+        if(node.nodeValue !== translated) node.nodeValue = translated;
+      }
+    });
+  });
+  localStorage.setItem("gold_ui_language",lang);
+}
+
+const observer = new MutationObserver(()=>updateLanguage());
+observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+languageSelect.value = localStorage.getItem("gold_ui_language") || "bn";
+languageSelect.addEventListener("change",updateLanguage);
+updateLanguage();
+})();
+</script>
+
 </body>
 </html>
 
